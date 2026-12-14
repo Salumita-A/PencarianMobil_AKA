@@ -1,0 +1,2 @@
+# PencarianMobil_AKA
+Aplikasi web sederhana untuk membandingkan efisiensi dua algoritma pengurutan, **Shell Sort (iteratif)** dan **Merge Sort (rekursif)**, pada dataset [CarDekho Vehicle Dataset](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho) (4.340 mobil bekas). Mobil diurutkan berdasarkan tahun produksi, lalu running time dan jumlah perbandingannya diukur untuk skenario best, average, dan worst case di berbagai ukuran input.  Tugas Besar Analisis Kompleksitas Algoritma

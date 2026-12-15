@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation - Urutkan Mobil Berdasarkan Tahun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- ============ SIDEBAR KIRI: Judul & Control Panel ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="eyebrow">Algorithm Simulation</span>
+        <h1>Urutkan Mobil Berdasarkan Tahun</h1>
+        <div class="dataset-line" id="datasetInfo">Dataset: <b>belum ada</b></div>
+      </div>
+
+      <input type="file" id="csvFile" accept=".csv" class="hidden-input" onchange="bacaFile(event)" />
+      <button class="tombol tombol-upload" onclick="document.getElementById('csvFile').click()">⇪ Upload Dataset (.csv)</button>
+
+      <div class="sidebar-scroll">
+        <div class="field">
+          <label for="pilihKasus">Skenario Data</label>
+          <select id="pilihKasus" onchange="siapkanData()">
+            <option value="average">Average (acak)</option>
+            <option value="best">Best (sudah urut naik)</option>
+            <option value="worst">Worst (pola terburuk Shell Sort)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputSize">Input Size</label>
+            <input type="number" id="inputSize" value="100" min="1" onchange="siapkanData()" />
+          </div>
+          <div class="field">
+            <label for="kLoop">K (Loop)</label>
+            <input type="number" id="kLoop" value="20" min="1" max="1000" onchange="validasiKDanTitik()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jumlahTitik">Jumlah Titik (Uji Otomatis)</label>
+          <input type="number" id="jumlahTitik" value="6" min="1" max="50" onchange="validasiKDanTitik()" />
+        </div>
+
+        <div id="panelError" class="panel-error"></div>
+
+        <div class="aksi-grup">
+          <button class="tombol tombol-primary" onclick="siapkanData()">Start Visualization</button>
+          <button class="tombol tombol-garis" onclick="jalankan('shell')"><i class="penanda bulat mint"></i> Run Iterative</button>
+          <button class="tombol tombol-garis" onclick="jalankan('merge')"><i class="penanda belah emerald"></i> Run Recursive</button>
+          <button class="tombol tombol-garis" onclick="ujiOtomatis()">Uji Otomatis</button>
+          <button class="tombol tombol-teks" onclick="resetChart()">Reset Chart</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ AREA UTAMA KANAN (2 Kolom Lega) ============ -->
+    <main class="workspace">
+
+      <!-- KOLOM TENGAH: Papan Tahun + Daftar Mobil Terurut -->
+      <div class="kolom">
+        <section class="card">
+          <div class="head-card">
+            <h2 id="gridLabel">Data belum diurutkan</h2>
+            <span class="kecil-muted" id="countBadge">0 unit</span>
+          </div>
+
+          <div class="grid-scroll">
+            <div id="carGrid" class="car-grid"></div>
+          </div>
+
+          <div class="tiles-index">
+            <span class="ti-judul">Index:</span>
+            <span class="ti-teks">Lama</span>
+            <span class="gradient-bar"></span>
+            <span class="ti-teks">Baru</span>
+            <span class="ti-item"><i class="penanda diesel besar"></i> Diesel</span>
+            <span class="ti-item"><i class="penanda matic besar"></i> Automatic</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="head-card">
+            <h2>Daftar Mobil Terurut</h2>
+            <span class="daftar-sub" id="daftarSub">Jalankan Iterative / Recursive</span>
+          </div>
+          <div class="daftar" id="daftarList"></div>
+        </section>
+      </div>
+
+      <!-- KOLOM KANAN: Grafik + Tabel Records -->
+      <div class="kolom">
+        <section class="card" id="kartuGrafik">
+          <div class="head-card">
+            <h2>Average Execution Time</h2>
+            <div class="legend-chart">
+              <span><i class="penanda bulat forest"></i> Iterative</span>
+              <span><i class="penanda belah emerald"></i> Recursive</span>
+              <span><i class="garis-putus"></i> O(n log n)</span>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="perfChart"></canvas></div>
+          <div class="status-box" id="statusBar">Siap | Upload file CAR DETAILS FROM CAR DEKHO.csv dulu.</div>
+        </section>
+
+        <section class="card">
+          <div class="head-card">
+            <h2>Records Execution Time <small id="recordsSub">(K = 20 · 0 titik)</small></h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th class="kiri">Input Size</th><th>Iterative (ms)</th><th>Recursive (ms)</th></tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+          <div class="hint-records" id="hintRecords">▷ <span>Klik <b>Run Iterative</b> / <b>Run Recursive</b> atau <b>Uji Otomatis</b> untuk melihat hasil.</span></div>
+        </section>
+      </div>
+
+    </main>
+
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script src="script.js?v=8"></script>
+</body>
+</html>
